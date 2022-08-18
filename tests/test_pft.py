@@ -30,8 +30,8 @@ def test_pft():
 
     pfa.fit(signal)
 
+    # Checks if indexes of maximum frequency match
     max_idx = torch.argsort(torch.abs(torch.fft.rfft(signal[0, :])), descending=True)[0]
-
     assert max_idx == pfa.idx
 
 if __name__ == "__main__":
