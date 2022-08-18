@@ -1,4 +1,1 @@
-venv
-publish
-.idea
-setup_template.py
+*.swp

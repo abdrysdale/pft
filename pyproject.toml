@@ -1,5 +1,5 @@
 [tool.poetry]
-name = "principal-fft-torch"
+name = "pft"
 version = "0.1.1"
 description = "Extract principal FFT components for features generation implemented in pytorch"
 authors = ["Alex <adrysdale@protonmail.com>"]
@@ -12,6 +12,7 @@ packages= [{include = "principal-fft-torch"}]
 python = "^3.9"
 numpy = "^1.23.2"
 torch = "^1.12.1"
+pytest = "^7.1.2"
 
 [tool.poetry.dev-dependencies]
 
