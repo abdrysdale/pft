@@ -5,7 +5,7 @@ import torch
 import numpy as np
 
 
-class PrincipalFFT:
+class PFT:
     """Extract principal FFT components for features generation"""
     def __init__(self, n_components, use_torch=True, norm="ortho"):
         self.n_components = n_components

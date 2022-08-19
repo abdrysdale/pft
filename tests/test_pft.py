@@ -27,11 +27,11 @@ def test_pft():
     num_steps = 100
     num_samples = 1000
     t = torch.linspace(0, 2 * torch.pi, num_steps)
-    pfa = pft.PrincipalFFT(1)
 
     signal = torch.zeros((num_samples, num_steps))
     signal += amp * torch.sin(freq * t)
 
+    pfa = pft.PFT(1)
     pfa.fit(signal)
 
     # Checks if indexes of maximum frequency match
@@ -53,7 +53,7 @@ def test_pft():
     for i, coef in enumerate(coefs):
         signal += coef * torch.sin(freqs[i] * t)
 
-    pfa = pft.PrincipalFFT(num_princ_coefs)
+    pfa = pft.PFT(num_princ_coefs)
     pfa.fit(signal)
 
     # Reconstructs the signal from principal Fourier components
