@@ -21,7 +21,8 @@ class PrincipalFFT:
         vec = torch.tensor if self.use_torch else np.array
 
         # Extracts top N components from the Fourier Transformation
-        Xfft = lib.fft.rfft(X)
+        Xfft = lib.fft.rfft(X, norm="ortho")
+        self.original_size = Xfft.shape[1]
         Xabs = lib.abs(Xfft)
         Xsort_idx = lib.sort(Xabs, descending=True)[1]
         self.idx = []
@@ -41,13 +42,27 @@ class PrincipalFFT:
 
         return self
 
+    def rfft(self, freq):
+        """Reconstructs the real Fourier transform for frequency values"""
+        assert self.idx is not None, "PrincipalFFT instance not fitted"
+        lib = torch if self.use_torch else np
+
+        rfft = lib.zeros((freq.shape[0], self.original_size), dtype=torch.complex64)
+        rfft[:, self.idx] = freq
+
+        return rfft
+
+    def ifit(self, freq, t):
+        """Returns the transient signal from principal Fourier coefficients"""
+        assert self.idx is not None, "PrincipalFFT instance not fitted"
+        lib = torch if self.use_torch else np
+
+        rfft = self.rfft(freq)
+
+        return  lib.fft.irfft(rfft, len(t), norm="ortho")
+
     def transform(self, X):
         """Transform data"""
         assert self.idx is not None, "PrincipalFFT instance not fitted"
         lib = torch if self.use_torch else np
-        return lib.abs(lib.fft.rfft(X)[:, self.idx])
-
-    def fit_transform(self, X):
-        """Fit and transform"""
-        self.fit(X)
-        return self.transform(X)
+        return lib.fft.rfft(X, norm="ortho")[:, self.idx]

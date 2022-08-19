@@ -4,11 +4,10 @@
 # Python imports
 import os
 import sys
+import logging
 
 # Module imports
 import torch
-import numpy as np
-import pytest
 
 # Local imports
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -16,7 +15,12 @@ sys.path.append(BASE_DIR)
 from pft import pft
 
 def test_pft():
+
+    # Sets up random number generator
+    rng = torch.Generator(device="cpu")
+    rng.manual_seed(42)
     
+    ###### Tests simple sine signal ######
     # Assigns variables 
     amp = 100
     freq = 80
@@ -34,5 +38,39 @@ def test_pft():
     max_idx = torch.argsort(torch.abs(torch.fft.rfft(signal[0, :])), descending=True)[0]
     assert max_idx == pfa.idx
 
+
+    ###### Tests inverse of a signal ######
+    tol = 1e-4
+    num_steps = 100
+    num_coefs = 100
+    num_princ_coefs = 40
+
+    coefs = torch.rand(num_coefs, generator=rng) * torch.linspace(0, 1, num_steps)
+    freqs = torch.rand(num_coefs, generator=rng) * 2 * torch.pi
+    t = torch.linspace(0, 2 * torch.pi, num_steps)
+
+    signal = torch.zeros((1, num_steps))
+    for i, coef in enumerate(coefs):
+        signal += coef * torch.sin(freqs[i] * t)
+
+    pfa = pft.PrincipalFFT(num_princ_coefs)
+    pfa.fit(signal)
+
+    # Reconstructs the signal from principal Fourier components
+    p_coefs = pfa.transform(signal)
+    r_signal = pfa.ifit(p_coefs, t)
+
+    diff = torch.abs(signal - r_signal)
+    mean_diff = torch.mean(diff[signal != 0] / signal[signal != 0])
+    assert mean_diff < tol
+
+    logger.debug("\ndiff:\t%f\ntol:\t%f" % (mean_diff, tol))
+
+
 if __name__ == "__main__":
+
+    logger = logging.getLogger(__name__)
+    logger.setLevel("DEBUG")
+    logger.addHandler(logging.StreamHandler(sys.stdout))
     test_pft()
+    logger.info(f"{__file__} passed!")
