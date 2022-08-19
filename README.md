@@ -5,6 +5,8 @@
 Extracts the principal Fourier Transform Components.
 That is, for a set of signal data, PFT will extract the top N components for the whole dataset.
 
+TL;DR: Principal Component Analysis (PCA) for Fourier Space.
+
 ## Installation
 
 With pip...
