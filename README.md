@@ -33,8 +33,8 @@ pfa = pft.PFT( # pfa = Principal Fourier Analysis
 	use_torch=True, # Change to False to use numpy backend. Default is True.
 	norm="ortho",	# Forward and Inverse Foureir Transform normalisation. Defaults to "ortho".
 ) 
-pfa.fit(signal) # Calculates the prinicipal Fourier coefficients.
-pfc = pfa.transform(signal) # Gets the principal Fourier coefficients.
+pfa.fit(signal) # Calculates the prinicipal Fourier coefficients indexes.
+pfc = pfa.transform(signal) # Gets the principal Fourier coefficients for this set of signals.
 
 # The indexes of the prinicipal Fourier coefficients are stored internally.
 # To get from the principal Fourier coefficients back to the transient signal
