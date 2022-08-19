@@ -7,11 +7,12 @@ import numpy as np
 
 class PrincipalFFT:
     """Extract principal FFT components for features generation"""
-    def __init__(self, n_components, use_torch=True):
+    def __init__(self, n_components, use_torch=True, norm="ortho"):
         self.n_components = n_components
         self.original_size = 0
         self.idx = None
         self.use_torch = use_torch
+        self.norm = norm
 
     def fit(self, X):
         """Fit data (find the n top components of the FT)"""
@@ -21,7 +22,7 @@ class PrincipalFFT:
         vec = torch.tensor if self.use_torch else np.array
 
         # Extracts top N components from the Fourier Transformation
-        Xfft = lib.fft.rfft(X, norm="ortho")
+        Xfft = lib.fft.rfft(X, norm=self.norm)
         self.original_size = Xfft.shape[1]
         Xabs = lib.abs(Xfft)
         Xsort_idx = lib.sort(Xabs, descending=True)[1]
@@ -59,10 +60,10 @@ class PrincipalFFT:
 
         rfft = self.rfft(freq)
 
-        return  lib.fft.irfft(rfft, len(t), norm="ortho")
+        return  lib.fft.irfft(rfft, len(t), norm=self.norm)
 
     def transform(self, X):
         """Transform data"""
         assert self.idx is not None, "PrincipalFFT instance not fitted"
         lib = torch if self.use_torch else np
-        return lib.fft.rfft(X, norm="ortho")[:, self.idx]
+        return lib.fft.rfft(X, norm=self.norm)[:, self.idx]
