@@ -8,13 +8,14 @@ import logging
 
 # Module imports
 import torch
+import numpy as np
 
 # Local imports
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.append(BASE_DIR)
 from pft import pft
 
-def test_pft():
+def test_pft_torch():
 
     # Sets up random number generator
     rng = torch.Generator(device="cpu")
@@ -40,7 +41,7 @@ def test_pft():
 
 
     ###### Tests inverse of a signal ######
-    tol = 1e-4
+    tol = 1e-2
     num_steps = 100
     num_coefs = 100
     num_princ_coefs = 40
@@ -61,16 +62,66 @@ def test_pft():
     r_signal = pfa.ifit(p_coefs, t)
 
     diff = torch.abs(signal - r_signal)
-    mean_diff = torch.mean(diff[signal != 0] / signal[signal != 0])
+    mean_diff = torch.mean(diff[signal != 0] / torch.abs(signal[signal != 0]))
     assert mean_diff < tol
 
     logger.debug("\ndiff:\t%f\ntol:\t%f" % (mean_diff, tol))
 
+def test_pft_numpy():
+
+    # Sets up random number generator
+    rng = np.random.default_rng(42)
+
+    ###### Tests simple sine signal ######
+    # Assigns variables 
+    amp = 100
+    freq = 80
+    num_steps = 100
+    num_samples = 1000
+    t = np.linspace(0, 2 * torch.pi, num_steps)
+
+    signal = np.zeros((num_samples, num_steps))
+    signal += amp * np.sin(freq * t)
+
+    pfa = pft.PFT(1, use_torch=False)
+    pfa.fit(signal)
+
+    # Checks if indexes of maximum frequency match
+    max_idx = np.argsort(np.abs(np.fft.rfft(signal[0, :])))[-1]
+    assert max_idx == pfa.idx
+
+    ###### Tests inverse of a signal ######
+    tol = 5e-2
+    num_steps = 100
+    num_coefs = 100
+    num_princ_coefs = 40
+
+    coefs = rng.standard_normal(num_coefs) * np.linspace(0, 1, num_steps)
+    freqs = rng.standard_normal(num_coefs) * 2 * np.pi
+    t = np.linspace(0, 2 * np.pi, num_steps)
+
+    signal = np.zeros((1, num_steps))
+    for i, coef in enumerate(coefs):
+        signal += coef * np.sin(freqs[i] * t)
+
+    pfa = pft.PFT(num_princ_coefs, use_torch=False)
+    pfa.fit(signal)
+
+    # Reconstructs the signal from principal Fourier components
+    p_coefs = pfa.transform(signal)
+    r_signal = pfa.ifit(p_coefs, t)
+
+    diff = np.abs(signal - r_signal)
+    mean_diff = np.mean(diff[signal != 0] / np.abs(signal[signal != 0]))
+    assert mean_diff < tol
+
+    logger.debug("\ndiff:\t%f\ntol:\t%f" % (mean_diff, tol))
 
 if __name__ == "__main__":
 
     logger = logging.getLogger(__name__)
     logger.setLevel("DEBUG")
     logger.addHandler(logging.StreamHandler(sys.stdout))
-    test_pft()
+    test_pft_torch()
+    test_pft_numpy()
     logger.info(f"{__file__} passed!")

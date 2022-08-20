@@ -25,17 +25,33 @@ class PFT:
         Xfft = lib.fft.rfft(X, norm=self.norm)
         self.original_size = Xfft.shape[1]
         Xabs = lib.abs(Xfft)
-        Xsort_idx = lib.sort(Xabs, descending=True)[1]
+
+        # Sorting handled differently in Torch to Numpy
+        if self.use_torch:
+            Xsort_idx = torch.argsort(Xabs, descending=True)
+        else:
+            Xsort_idx = np.flip(np.argsort(Xabs))
+
         self.idx = []
         col = 0
         while len(self.idx) < self.n_components:
-            Xtop_idx = lib.unique(
-                Xsort_idx[:, col],
-                sorted=False,
-                return_counts=True,
-            )
-            max_counts = lib.sort(Xtop_idx[1], descending=True)
-            self.idx.append(Xtop_idx[0][max_counts[1]])
+            if self.use_torch:
+                Xtop_idx = torch.unique(
+                    Xsort_idx[:, col],
+                    sorted=False,
+                    return_counts=True,
+                )
+                max_counts = torch.argsort(Xtop_idx[1], descending=True)
+            else:
+                Xtop_idx = np.unique(
+                    Xsort_idx[:, col],
+                    return_index=True,
+                    return_counts=True,
+                )
+                Xtop_idx = (Xtop_idx[0][np.sort(Xtop_idx[1])], Xtop_idx[2])
+                max_counts = np.flip(np.argsort(Xtop_idx[1]))
+
+            self.idx.append(Xtop_idx[0][max_counts])
             col += 1
 
         # Stores the most prominent indexes
@@ -48,7 +64,8 @@ class PFT:
         assert self.idx is not None, "PrincipalFFT instance not fitted"
         lib = torch if self.use_torch else np
 
-        rfft = lib.zeros((freq.shape[0], self.original_size), dtype=torch.complex64)
+
+        rfft = lib.zeros((freq.shape[0], self.original_size), dtype=lib.complex64)
         rfft[:, self.idx] = freq
 
         return rfft
