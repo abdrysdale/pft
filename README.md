@@ -50,8 +50,3 @@ pfc = pfa.transform(signal) # Gets the principal Fourier coefficients for this s
 
 reconstructed_signal = pfa.ifit(pfc)
 ```
-
-A few notes:
-
-- Both pytorch and numpy back-ends are supported but only pytorch is tested.
-- The leading dimension of the signal data is always the number of samples.
