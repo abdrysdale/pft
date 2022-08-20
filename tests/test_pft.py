@@ -8,13 +8,14 @@ import logging
 
 # Module imports
 import torch
+import numpy as np
 
 # Local imports
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.append(BASE_DIR)
 from pft import pft
 
-def test_pft():
+def test_pft_torch():
 
     # Sets up random number generator
     rng = torch.Generator(device="cpu")
@@ -66,11 +67,13 @@ def test_pft():
 
     logger.debug("\ndiff:\t%f\ntol:\t%f" % (mean_diff, tol))
 
+def test_pft_numpy():
+    pass
 
 if __name__ == "__main__":
 
     logger = logging.getLogger(__name__)
     logger.setLevel("DEBUG")
     logger.addHandler(logging.StreamHandler(sys.stdout))
-    test_pft()
+    test_pft_torch()
     logger.info(f"{__file__} passed!")
