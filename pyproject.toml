@@ -1,6 +1,6 @@
 [tool.poetry]
 name = "pft"
-version = "0.3.0"
+version = "0.4.0"
 description = "Extract principal FFT components for features generation implemented in pytorch"
 authors = ["Alex <adrysdale@protonmail.com>"]
 license = "GPL-3.0-or-later"

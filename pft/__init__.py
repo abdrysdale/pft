@@ -1,1 +1,1 @@
-from pft import pft
+from pft.pft import PFT

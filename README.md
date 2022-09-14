@@ -33,7 +33,7 @@ for i, coef in enumerate(coefs):
 	signal += coef * torch.sin(freqs[i] * t)
 
 # Now lets extract 10 prinicipal Fourier coefficients
-from pft import pft
+import pft
 
 num_pfc = 10 # Number of principal Fourier coefficients
 pfa = pft.PFT( # pfa = Principal Fourier Analysis

@@ -13,7 +13,7 @@ import numpy as np
 # Local imports
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.append(BASE_DIR)
-from pft import pft
+import pft
 
 def test_pft_torch():
 
