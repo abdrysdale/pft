@@ -36,15 +36,15 @@ def test_pft_torch():
     pfa.fit(signal)
 
     # Checks if indexes of maximum frequency match
-    max_idx = torch.tensor([20, 36, 48, 47, 46, 45, 44, 43, 42, 41])
+    max_idx = torch.tensor([43, 35, 45, 36, 46, 28, 41, 47, 44, 20])
     assert torch.all(max_idx == pfa.idx)
 
 
     ###### Tests inverse of a signal ######
     tol = 1e-2
     num_steps = 1000
-    num_coefs = 100
-    num_princ_coefs = 500
+    num_coefs = 500
+    num_princ_coefs = 450
 
     coefs = torch.rand(num_coefs, generator=rng) * torch.linspace(0, 1, num_coefs)
     freqs = torch.rand(num_coefs, generator=rng) * 2 * torch.pi
@@ -95,7 +95,7 @@ def test_pft_numpy():
     tol = 5e-2
     num_steps = 1000
     num_coefs = 100
-    num_princ_coefs = 500
+    num_princ_coefs = 90
 
     coefs = rng.standard_normal(num_coefs) * np.linspace(0, 1, num_coefs)
     freqs = rng.standard_normal(num_coefs) * 2 * np.pi
@@ -106,7 +106,7 @@ def test_pft_numpy():
         signal += coef * np.sin(freqs[i] * t)
 
     pfa = pft.PFT(num_princ_coefs, use_torch=False)
-    pfa.fit(signal)
+    pfa.fit(signal[[0], :])
 
     # Reconstructs the signal from principal Fourier components
     p_coefs = pfa.transform(signal)

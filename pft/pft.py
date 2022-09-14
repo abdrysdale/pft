@@ -19,43 +19,23 @@ class PFT:
 
         # Selects the correct library
         lib = torch if self.use_torch else np
-        vec = torch.tensor if self.use_torch else np.array
 
         # Extracts top N components from the Fourier Transformation
         Xfft = lib.fft.rfft(X, norm=self.norm)
         self.original_size = Xfft.shape[1]
         Xabs = lib.abs(Xfft)
 
-        # Sorting handled differently in Torch to Numpy
         if self.use_torch:
-            Xsort_idx = torch.argsort(Xabs, descending=True)
+            Xabs_norm = Xabs / Xabs.max(axis=1)[0].unsqueeze(1)
         else:
-            Xsort_idx = np.flip(np.argsort(Xabs))
+            Xabs_norm = Xabs / Xabs.max(axis=1).reshape(-1, 1)
 
-        self.idx = []
-        col = 0
-        while len(self.idx) < self.n_components:
-            if self.use_torch:
-                Xtop_idx = torch.unique(
-                    Xsort_idx[:, col],
-                    sorted=False,
-                    return_counts=True,
-                )
-                max_counts = torch.argsort(Xtop_idx[1], descending=True)[0]
-            else:
-                Xtop_idx = np.unique(
-                    Xsort_idx[:, col],
-                    return_index=True,
-                    return_counts=True,
-                )
-                Xtop_idx = (Xtop_idx[0][np.sort(Xtop_idx[1])], Xtop_idx[2])
-                max_counts = np.flip(np.argsort(Xtop_idx[1]))[0]
+        Xabs_norm = lib.sum(Xabs_norm, 0)
 
-            self.idx.append(Xtop_idx[0][max_counts])
-            col += 1
-
-        # Stores the most prominent indexes
-        self.idx = vec(self.idx[:self.n_components])
+        if self.use_torch:
+            self.idx = torch.argsort(Xabs_norm, descending=True)[:self.n_components]
+        else:
+            self.idx = np.flip(np.argsort(Xabs_norm))[:self.n_components]
 
         return self
 
