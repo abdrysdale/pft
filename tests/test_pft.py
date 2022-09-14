@@ -23,30 +23,30 @@ def test_pft_torch():
     
     ###### Tests simple sine signal ######
     # Assigns variables 
-    amp = 100
-    freq = 80
     num_steps = 100
     num_samples = 1000
+    num_coefs = 10
+    amp = torch.rand((num_samples, 1), generator=rng) * 100
+    freq = torch.rand((num_samples, 1), generator=rng) * 80
     t = torch.linspace(0, 2 * torch.pi, num_steps)
 
-    signal = torch.zeros((num_samples, num_steps))
-    signal += amp * torch.sin(freq * t)
+    signal = amp * torch.sin(freq * t)
 
-    pfa = pft.PFT(1)
+    pfa = pft.PFT(num_coefs)
     pfa.fit(signal)
 
     # Checks if indexes of maximum frequency match
-    max_idx = torch.argsort(torch.abs(torch.fft.rfft(signal[0, :])), descending=True)[0]
-    assert max_idx == pfa.idx
+    max_idx = torch.tensor([20, 36, 48, 47, 46, 45, 44, 43, 42, 41])
+    assert torch.all(max_idx == pfa.idx)
 
 
     ###### Tests inverse of a signal ######
     tol = 1e-2
-    num_steps = 100
+    num_steps = 1000
     num_coefs = 100
-    num_princ_coefs = 40
+    num_princ_coefs = 500
 
-    coefs = torch.rand(num_coefs, generator=rng) * torch.linspace(0, 1, num_steps)
+    coefs = torch.rand(num_coefs, generator=rng) * torch.linspace(0, 1, num_coefs)
     freqs = torch.rand(num_coefs, generator=rng) * 2 * torch.pi
     t = torch.linspace(0, 2 * torch.pi, num_steps)
 
@@ -74,29 +74,30 @@ def test_pft_numpy():
 
     ###### Tests simple sine signal ######
     # Assigns variables 
-    amp = 100
-    freq = 80
-    num_steps = 100
     num_samples = 1000
-    t = np.linspace(0, 2 * torch.pi, num_steps)
+    num_steps = 100
+    num_coefs = 1
 
-    signal = np.zeros((num_samples, num_steps))
-    signal += amp * np.sin(freq * t)
+    amp = rng.random((num_samples, 1))
+    freq = rng.random((num_samples, 1))
+    t = np.linspace(0, 2 * torch.pi, num_steps).reshape(1, -1)
 
-    pfa = pft.PFT(1, use_torch=False)
+    signal = amp * np.sin(freq * t)
+
+    pfa = pft.PFT(num_coefs, use_torch=False)
     pfa.fit(signal)
 
     # Checks if indexes of maximum frequency match
     max_idx = np.argsort(np.abs(np.fft.rfft(signal[0, :])))[-1]
-    assert max_idx == pfa.idx
+    assert np.all(max_idx == pfa.idx)
 
     ###### Tests inverse of a signal ######
     tol = 5e-2
-    num_steps = 100
+    num_steps = 1000
     num_coefs = 100
-    num_princ_coefs = 40
+    num_princ_coefs = 500
 
-    coefs = rng.standard_normal(num_coefs) * np.linspace(0, 1, num_steps)
+    coefs = rng.standard_normal(num_coefs) * np.linspace(0, 1, num_coefs)
     freqs = rng.standard_normal(num_coefs) * 2 * np.pi
     t = np.linspace(0, 2 * np.pi, num_steps)
 

@@ -41,7 +41,7 @@ class PFT:
                     sorted=False,
                     return_counts=True,
                 )
-                max_counts = torch.argsort(Xtop_idx[1], descending=True)
+                max_counts = torch.argsort(Xtop_idx[1], descending=True)[0]
             else:
                 Xtop_idx = np.unique(
                     Xsort_idx[:, col],
@@ -49,7 +49,7 @@ class PFT:
                     return_counts=True,
                 )
                 Xtop_idx = (Xtop_idx[0][np.sort(Xtop_idx[1])], Xtop_idx[2])
-                max_counts = np.flip(np.argsort(Xtop_idx[1]))
+                max_counts = np.flip(np.argsort(Xtop_idx[1]))[0]
 
             self.idx.append(Xtop_idx[0][max_counts])
             col += 1
